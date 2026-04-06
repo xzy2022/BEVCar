@@ -1,13 +1,13 @@
-FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu20.04
+FROM nvidia/cuda:12.8.1-cudnn-devel-ubuntu20.04
 
 ENV DEBIAN_FRONTEND=noninteractive
-ENV TZ=Etc/UTC
+ENV TZ=Asia/Shanghai
+ENV CONDA_DIR=/opt/conda
+ENV PATH=${CONDA_DIR}/bin:${PATH}
 
-# Miniconda 安装位置
-ENV DEBIAN_FRONTEND=noninteractive \
-    TZ=Asia/Shanghai \
-    CONDA_DIR=/opt/conda \
-    PATH=/opt/conda/bin:$PATH
+RUN sed -i 's@http://archive.ubuntu.com/ubuntu/@https://mirrors.aliyun.com/ubuntu/@g' /etc/apt/sources.list && \
+    sed -i 's@http://security.ubuntu.com/ubuntu/@https://mirrors.aliyun.com/ubuntu/@g' /etc/apt/sources.list
+
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     wget \
@@ -18,6 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     bash \
     build-essential \
+    ninja-build \
     pkg-config \
     libgl1 \
     libglib2.0-0 \
@@ -29,7 +30,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 RUN wget -qO /tmp/miniconda.sh https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh && \
-    bash /tmp/miniconda.sh -b -p $CONDA_DIR && \
+    bash /tmp/miniconda.sh -b -p ${CONDA_DIR} && \
     rm -f /tmp/miniconda.sh && \
     conda clean -afy
 
@@ -42,9 +43,34 @@ RUN printf "%s\n" \
     "  - conda-forge" \
     > /root/.condarc
 
+RUN echo ". ${CONDA_DIR}/etc/profile.d/conda.sh" >> /root/.bashrc
 
-RUN echo ". $CONDA_DIR/etc/profile.d/conda.sh" >> /root/.bashrc
+SHELL ["/bin/bash", "-lc"]
 
 WORKDIR /workspace/BEVCar
+
+COPY requirements-cu128.txt /tmp/requirements-cu128.txt
+
+
+RUN mkdir -p /root/.pip && cat > /root/.pip/pip.conf <<'EOF'
+[global]
+index-url = https://mirrors.aliyun.com/pypi/simple/
+trusted-host = mirrors.aliyun.com
+EOF
+
+RUN conda create -n bevcar python=3.10 -y && \
+    conda clean -afy
+
+RUN conda run -n bevcar python -m pip install --upgrade pip setuptools wheel
+
+RUN conda run -n bevcar pip install \
+    torch==2.7.0+cu128 \
+    torchvision==0.22.0+cu128 \
+    torchaudio==2.7.0+cu128 \
+    -f https://mirrors.aliyun.com/pytorch-wheels/cu128/
+
+RUN conda run -n bevcar pip install -r /tmp/requirements-cu128.txt
+
+RUN echo "conda activate bevcar" >> /root/.bashrc
 
 CMD ["/bin/bash"]
