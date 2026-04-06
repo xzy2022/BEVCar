@@ -4,16 +4,16 @@ exp_name: 'BEVCar'
 # Eval parameters
 log_freq: 100
 shuffle: false
-dset: 'trainval'
+dset: 'mini' # 'trainval', 'mini'
 batch_size: 1  # keep it at 1 for the moment
 nworkers: 8
-do_drn_val_split: true
+do_drn_val_split: false # 'mini': false; 'trainval':true
 
 # Directories
-data_dir: '/datasets/nuscenes'
+data_dir: '/workspace/datasets/nuscenes'
 custom_dataroot: 'datasets/scaled_images'
 log_dir: 'logs_nuscenes'
-init_dir: 'model_checkpoints/BEVCar'
+init_dir: '/workspace/pretrained/BEVCar'
 ignore_load: null
 load_step: 50000
 
