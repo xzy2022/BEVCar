@@ -48,7 +48,7 @@ else
       --ulimit memlock=-1 \
       --ulimit stack=67108864 \
       -v ${REPO_DIR}:/workspace/BEVCar \
-      -v ${DATA_DIR}:/workspace/data \
+      -v ${DATA_DIR}:/workspace/datasets \
       -v ${PRETRAINED_DIR}:/workspace/pretrained \
       -v ${OUTPUT_DIR}:/workspace/outputs \
       -w /workspace/BEVCar \
