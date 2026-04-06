@@ -29,19 +29,26 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tmux \
     && rm -rf /var/lib/apt/lists/*
 
-RUN wget -qO /tmp/miniconda.sh https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh && \
+RUN wget -qO /tmp/miniconda.sh https://mirrors.tuna.tsinghua.edu.cn/anaconda/miniconda/Miniconda3-latest-Linux-x86_64.sh && \
     bash /tmp/miniconda.sh -b -p ${CONDA_DIR} && \
     rm -f /tmp/miniconda.sh && \
     conda clean -afy
 
-RUN printf "%s\n" \
-    "channels:" \
-    "  - conda-forge" \
-    "channel_priority: strict" \
-    "default_channels: []" \
-    "allowlist_channels:" \
-    "  - conda-forge" \
-    > /root/.condarc
+RUN cat > /root/.condarc <<'EOF'
+channels:
+  - conda-forge
+
+show_channel_urls: true
+channel_priority: strict
+
+default_channels: []
+
+custom_channels:
+  conda-forge: https://mirrors.tuna.tsinghua.edu.cn/anaconda/cloud
+
+allowlist_channels:
+  - conda-forge
+EOF
 
 RUN echo ". ${CONDA_DIR}/etc/profile.d/conda.sh" >> /root/.bashrc
 
