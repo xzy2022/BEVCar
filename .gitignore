@@ -1,0 +1,5 @@
+.codex
+*.pyc
+**/build
+nets/ops/
+logs_nuscenes/
